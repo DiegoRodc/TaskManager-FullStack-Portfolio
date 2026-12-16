@@ -1,8 +1,8 @@
 // Cloudflare Workers config for hosting the built Vue frontend as static files.
 // Build command: npm run build   (outputs to ./dist)
-// Build variable: VUE_APP_API_ORIGIN=https://api.diego-orozco.com
+// API address: set in .env.production (VUE_APP_API_ORIGIN)
 {
-  "name": "task-manager",
+  "name": "taskmanager-fullstack-portfolio",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./dist",
