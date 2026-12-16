@@ -1,6 +1,17 @@
 <template>
   <div class="home">
     <v-container>
+      <v-alert
+        v-if="user.demo"
+        type="info"
+        variant="tonal"
+        class="mb-4 mx-auto"
+        max-width="900"
+      >
+        You're using a temporary demo account. Feel free to add, complete, and
+        delete tasks. Everything is deleted automatically after 24 hours.
+      </v-alert>
+
       <v-alert v-if="errorMessage" type="error" variant="tonal" class="mb-4">
         {{ errorMessage }}
       </v-alert>
@@ -29,7 +40,7 @@
 </template>
 
 <script>
-import { getCurrentDate } from '@/util'
+import { getCurrentDate, formatDate } from '@/util'
 import { apiUrl } from '@/config'
 import TaskList from '@/components/TaskList.vue'
 import NewTaskForm from '@/components/NewTaskForm.vue'
@@ -68,6 +79,11 @@ export default {
         const response = await fetch(apiUrl('/api/v1/tasks'), {
           credentials: 'include'
         })
+        if (response.status === 401) {
+          // Session ended (e.g. the 24-hour demo expired): back to sign-in.
+          this.$router.replace('/login')
+          return
+        }
         if (!response.ok) {
           throw new Error(`Could not load tasks (HTTP ${response.status}).`)
         }
@@ -99,10 +115,12 @@ export default {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           credentials: 'include',
-          body: JSON.stringify({ text, date: this.form.Date })
+          body: JSON.stringify({ text, date: formatDate(this.form.Date) })
         })
         if (!response.ok) {
-          throw new Error(`Could not create task (HTTP ${response.status}).`)
+          // The API returns a short, user-friendly reason (e.g. task limit reached).
+          const reason = await response.text().catch(() => '')
+          throw new Error(reason || `Could not create task (HTTP ${response.status}).`)
         }
 
         this.form.Text = ''

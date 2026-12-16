@@ -26,6 +26,9 @@ export const getCurrentDate = () => {
 }
 
 export const formatDate = date => {
+  // Already YYYY-MM-DD: return as-is. (new Date('2026-01-05') is parsed as UTC
+  // midnight, which shows as the previous day in US time zones.)
+  if (typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date)) return date
   const value = new Date(date)
   return `${value.getFullYear()}-${leadingZero(value.getMonth() + 1)}-${leadingZero(value.getDate())}`
 }

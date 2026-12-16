@@ -13,6 +13,14 @@ module.exports = defineConfig({
 		}
   },
   
+  // Browser tab title (otherwise it defaults to the package name)
+  chainWebpack: (config) => {
+    config.plugin('html').tap((args) => {
+      args[0].title = 'Task Manager'
+      return args
+    })
+  },
+
   devServer: {
     host: 'localhost',
     port: 8081,     // <- lock the dev server here

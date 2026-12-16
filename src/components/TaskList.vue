@@ -40,7 +40,6 @@
 </template>
 
 <script>
-import { formatDate } from '@/util'
 
 export default {
   name: 'TaskList',
@@ -62,7 +61,11 @@ export default {
   formatTaskDate (date) {
     if (!date) return ''
 
-    const d = new Date(date)
+    // Parse YYYY-MM-DD as a local date; new Date('YYYY-MM-DD') would be UTC
+    // midnight and display as the previous day in US time zones.
+    const d = /^\d{4}-\d{2}-\d{2}$/.test(date)
+      ? new Date(`${date}T00:00:00`)
+      : new Date(date)
 
     return d.toLocaleDateString('en-US', {
       weekday: 'short',

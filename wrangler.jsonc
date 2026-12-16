@@ -1,0 +1,13 @@
+// Cloudflare Workers config for hosting the built Vue frontend as static files.
+// Build command: npm run build   (outputs to ./dist)
+// Build variable: VUE_APP_API_ORIGIN=https://api.diego-orozco.com
+{
+  "name": "task-manager",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // Vue Router uses real URLs like /login, so unknown paths must serve
+    // index.html and let the app route them.
+    "not_found_handling": "single-page-application"
+  }
+}

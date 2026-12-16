@@ -1,0 +1,35 @@
+# Render Blueprint for the Task Manager API (backend only).
+# The Vue frontend is hosted separately on Cloudflare (see wrangler.jsonc).
+# Secrets marked "sync: false" are entered in the Render dashboard, never committed.
+services:
+  - type: web
+    name: task-manager-api
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm ci --omit=dev
+    startCommand: node server.js
+    healthCheckPath: /api/v1/status
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: PROTOCOL
+        value: http
+      - key: TRUST_PROXY
+        value: "1"
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: DEMO_ENABLED
+        value: "true"
+      - key: CORS_CLIENT_ORIGIN
+        value: https://tasks.diego-orozco.com
+      - key: GOOGLE_CALLBACK_URL
+        value: https://api.diego-orozco.com/api/v1/auth/google/callback
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: MONGODB_CONNECTION_STRING
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false

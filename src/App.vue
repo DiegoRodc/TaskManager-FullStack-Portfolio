@@ -6,7 +6,7 @@
       type="text/css"
     />
 
-    <AppBar :user="user" />
+    <AppBar :user="user" @logged-out="onLoggedOut" />
 
     <v-main>
       <router-view :user="user"></router-view>
@@ -22,17 +22,27 @@ export default {
   name: 'App',
   components: { AppBar },
   data: () => ({
-    user: {},
-    defaultUser: { UserName: 'User' }
+    user: {}
   }),
+  watch: {
+    // Refresh the signed-in user whenever the page changes, so the app bar
+    // updates right after signing in (demo or Google) or out.
+    $route () {
+      this.getUser()
+    }
+  },
   methods: {
     async getUser () {
       try {
         const res = await fetch(apiUrl('/api/v1/user'), { credentials: 'include' })
-        this.user = res.ok ? await res.json() : this.defaultUser
+        this.user = res.ok ? await res.json() : {}
       } catch {
-        this.user = this.defaultUser
+        this.user = {}
       }
+    },
+    onLoggedOut () {
+      this.user = {}
+      this.$router.replace('/login')
     }
   },
   mounted () {

@@ -8,6 +8,8 @@
               label="Add a task..."
               prepend-inner-icon="mdi-pencil"
               required
+              maxlength="200"
+              counter="200"
               v-model="form.Text"
             ></v-text-field>
           </v-col>
