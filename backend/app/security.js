@@ -87,4 +87,4 @@ function requireSameOrigin(req, res, next) {
 	return next();
 }
 
-module.exports = { limit, requireSameOrigin, clientIp };
+module.exports = { limit, requireSameOrigin, clientIp, fromCloudflare };
