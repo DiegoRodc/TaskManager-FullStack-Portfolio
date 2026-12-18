@@ -2,6 +2,9 @@ const { defineConfig } = require('@vue/cli-service')
 module.exports = defineConfig({
   transpileDependencies: true,
 
+  // Don't publish .map files: they hand the full original source to anyone.
+  productionSourceMap: false,
+
   pwa: {
     name: 'Task Manager',
     themeColor: '#67B0E8'
