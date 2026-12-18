@@ -18,7 +18,11 @@ router.get('/', (req, res) => {
 			cfHeaderPresent: Boolean(req.headers['cf-connecting-ip']),
 			proxyIsCloudflare: require('../security').fromCloudflare(req.ip),
 			proxyIsPrivate: /^(::ffff:)?(10\.|172\.(1[6-9]|2\d|3[01])\.|192\.168\.|127\.)|^(fc|fd)/i.test(String(req.ip)),
-			xffHops: String(req.headers['x-forwarded-for'] || '').split(',').filter(Boolean).length
+			xffHops: String(req.headers['x-forwarded-for'] || '').split(',').filter(Boolean).length,
+			hopBeforeIsCloudflare: (() => {
+				const hops = String(req.headers['x-forwarded-for'] || '').split(',').map((s) => s.trim()).filter(Boolean);
+				return require('../security').fromCloudflare(hops[hops.length - 2]);
+			})()
 		}
 	});
 });
