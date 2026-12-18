@@ -3,7 +3,7 @@
  */
 const express = require('express');
 const router = express.Router();
-const { rateLimit } = require('express-rate-limit');
+const { limit, requireSameOrigin } = require('./security');
 
 /** Require a signed-in user (Google or unexpired demo) before calling the route. */
 function authenticate(req, res, next) {
@@ -15,14 +15,6 @@ function authenticate(req, res, next) {
 	next();
 }
 
-const limit = (windowMinutes, max, message) => rateLimit({
-	windowMs: windowMinutes * 60 * 1000,
-	limit: max,
-	standardHeaders: 'draft-8',
-	legacyHeaders: false,
-	message
-});
-
 // Generous overall limit per IP, so normal use is never affected.
 const apiLimiter = limit(15, 600, 'Too many requests. Please try again later.');
 // Sign-in endpoints: stop automated abuse of OAuth and demo-account creation.
@@ -32,7 +24,7 @@ const writeLimiter = (req, res, next) =>
 	req.method === 'GET' ? next() : writeLimiterInner(req, res, next);
 const writeLimiterInner = limit(1, 60, 'You are making changes too quickly. Please slow down.');
 
-router.use('/api', apiLimiter);
+router.use('/api', apiLimiter, requireSameOrigin);
 
 router.use('/api/v1/auth', authLimiter, require('./routes/auth'));
 router.use('/api/v1/status', require('./routes/status'));

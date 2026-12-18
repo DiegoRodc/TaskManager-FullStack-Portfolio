@@ -17,6 +17,10 @@ services:
         value: http
       - key: TRUST_PROXY
         value: "1"
+      # api.diego-orozco.com is proxied by Cloudflare, so req.ip is a Cloudflare
+      # address; rate-limit on the visitor IP that Cloudflare reports instead.
+      - key: CLIENT_IP_HEADER
+        value: cf-connecting-ip
       - key: COOKIE_SECURE
         value: "true"
       - key: DEMO_ENABLED

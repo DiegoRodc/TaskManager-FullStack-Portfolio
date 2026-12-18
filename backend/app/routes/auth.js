@@ -71,14 +71,8 @@ router.get('/methods', (req, res) => {
  * POST (not GET) so link previews, crawlers and other sites can't trigger it.
  */
 // Each demo sign-in writes 5 tasks, so cap how many one IP can create.
-const { rateLimit } = require('express-rate-limit');
-const demoLimiter = rateLimit({
-  windowMs: 60 * 60 * 1000,
-  limit: 10,
-  standardHeaders: 'draft-8',
-  legacyHeaders: false,
-  message: 'Too many demo sessions from this network. Please try again later.'
-});
+const { limit } = require('../security');
+const demoLimiter = limit(60, 10, 'Too many demo sessions from this network. Please try again later.');
 
 router.post('/demo', demoLimiter, async (req, res, next) => {
   if (!demoEnabled) return res.sendStatus(404);
