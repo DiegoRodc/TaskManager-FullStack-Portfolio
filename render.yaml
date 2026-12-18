@@ -15,8 +15,10 @@ services:
         value: "22"
       - key: PROTOCOL
         value: http
+      # Requests pass through two Render proxies (its edge, then an internal hop)
+      # after Cloudflare, so trust two hops to see the Cloudflare address.
       - key: TRUST_PROXY
-        value: "1"
+        value: "2"
       # api.diego-orozco.com is proxied by Cloudflare, so req.ip is a Cloudflare
       # address; rate-limit on the visitor IP that Cloudflare reports instead.
       - key: CLIENT_IP_HEADER
