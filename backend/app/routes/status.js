@@ -11,7 +11,15 @@ router.get('/', (req, res) => {
 	res.status(dbConnected ? 200 : 503).json({
 		status: dbConnected ? 'ok' : 'degraded',
 		database: dbConnected ? 'connected' : 'not connected',
-		demo: process.env.DEMO_ENABLED === 'true'
+		demo: process.env.DEMO_ENABLED === 'true',
+		// TEMPORARY diagnostic (yes/no only, no addresses); remove after checking.
+		diag: {
+			clientIpHeaderSet: Boolean(process.env.CLIENT_IP_HEADER),
+			cfHeaderPresent: Boolean(req.headers['cf-connecting-ip']),
+			proxyIsCloudflare: require('../security').fromCloudflare(req.ip),
+			proxyIsPrivate: /^(::ffff:)?(10\.|172\.(1[6-9]|2\d|3[01])\.|192\.168\.|127\.)|^(fc|fd)/i.test(String(req.ip)),
+			xffHops: String(req.headers['x-forwarded-for'] || '').split(',').filter(Boolean).length
+		}
 	});
 });
 
